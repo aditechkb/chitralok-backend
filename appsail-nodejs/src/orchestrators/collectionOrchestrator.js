@@ -19,22 +19,19 @@ export class CollectionOrchestrator {
         try {
             // 1. Logic: Prepare the path hierarchy
             // For SEO, we ensure the Full_Path is always correctly formatted
-            const name = collectionData.Name;
-            const slug = collectionData.Slug || this.#generateSlug(name);
-            const parentPath = collectionData.Parent_Path || '/';
+            const name = collectionData.name;
+            const slug = collectionData.slug || this.#generateSlug(name);
+            const parentPath = collectionData.parentPath || '/';
 
             // Construct the Full_Path: e.g., /shiva + /meditation = /shiva/meditation
-            const fullPath = parentPath === '/' 
-                ? `/${slug}` 
-                : `${parentPath}/${slug}`.replace(/\/+/g, '/');
+            const fullPath = this.#formatPath(parentPath, name);
 
             // 2. Prepare the final row data for DataStore
             const rowData = {
                 ...collectionData,
-                Slug: slug,
-                Full_Path: fullPath,
-                Parent_Path: parentPath,
-                Status: collectionData.Status || 'Draft' // Default status
+                slug: slug,
+                fullPath: fullPath,
+                parentPath: parentPath
             };
 
             // 3. Coordinate with DataStore via the abstracted wrapper
@@ -65,4 +62,12 @@ export class CollectionOrchestrator {
             .replace(/[^\w-]+/g, '')    // Remove all non-word chars
             .replace(/--+/g, '-');    // Replace multiple - with single -
     }
+
+    #formatPath(parentPath, name) {
+    const slug = this.#generateSlug(name);
+    // Ensure parentPath starts with / and name is appended correctly
+    const cleanParent = parentPath.startsWith('/') ? parentPath : `/${parentPath}`;
+    const cleanPath = `${cleanParent}/${slug}`.replace(/\/+/g, '/'); // Remove accidental double slashes
+    return cleanPath;
+}
 }

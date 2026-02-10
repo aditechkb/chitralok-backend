@@ -1,6 +1,6 @@
 import { ZohoDataStore } from '../catalyst/datastore.js';
 import { ZohoStratus } from '../catalyst/stratus.js';
-import { getCatalystApp } from '../catalyst/catalystApp.js';
+import  getCatalystApp  from '../catalyst/catalystApp.js';
 
 /**
  * Factory class to abstract the creation of storage and database objects.
@@ -21,7 +21,7 @@ export class StorageFactory {
      * Returns an initialized Stratus (Object Storage) wrapper.
      * @returns {ZohoStratus}
      */
-    static getObjectStorage() {
+    static getObjectStorage(req) {
         const app = getCatalystApp(req);
         return new ZohoStratus(app);
     }
