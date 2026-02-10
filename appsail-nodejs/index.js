@@ -1,12 +1,23 @@
 import Express from "express";
-const app = Express();
+// Import routers (we will create these files next)
+import collectionRoutes from "./src/api/collections.js";
+import mediaRoutes from "./src/api/media.js";
+
+const expressApp = Express();
 const port = process.env.X_ZOHO_CATALYST_LISTEN_PORT || 9000;
 
-app.get('/', (req, res) => {
-  res.send('Hello World!')
+// Global Middleware
+expressApp.use(Express.json());
+
+// 4) Proper Routing: API Path Definitions
+expressApp.use('/api/collections', collectionRoutes);
+expressApp.use('/api/media', mediaRoutes);
+
+// Health Check
+expressApp.get('/', (req, res) => {
+  res.send('Chitralok API is live!');
 });
 
-app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`);
-  console.log(`http://localhost:${port}/`);
+expressApp.listen(port, () => {
+  console.log(`Chitralok Backend listening on port ${port}`);
 });
