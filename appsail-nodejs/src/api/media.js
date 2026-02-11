@@ -1,5 +1,36 @@
 import express from 'express';
+import multer from 'multer';
+import { StorageFactory } from '../factory/storageFactory.js';
+
 const router = express.Router();
+
+// Configure Multer to hold the file in memory for the transfer
+const upload = multer({ storage: multer.memoryStorage() });
+
+/**
+ * TEST ENDPOINT: Direct upload to objectSotrage
+ * URL: /api/media/test-upload
+ */
+router.post('/test-starus-single-upload', upload.single('image'), async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ error: "No file uploaded in the 'image' field." });
+        }
+
+        const objectSotrage = StorageFactory.getObjectStorage(req);
+
+        console.log(`Testing direct upload for: ${req.file.originalname}`);
+        const result = await objectSotrage.uploadFile(req.file);
+
+        return res.status(200).json(result);
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+});
 
 // GET - Get Image Metadata
 // Params: latest N, collectionPath, or id

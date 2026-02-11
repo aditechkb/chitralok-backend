@@ -5,18 +5,30 @@ import app from './catalystApp.js';
 
 export class ZohoStratus {
     constructor(app) {
-        this.filestore = app.filestore();
+        //console.log(app);
+        this.stratus = app.stratus();
+        this.bucketPublic = stratus.bucket("chitralok-public");
     }
 
-    // POST - Upload or Replace Media
-    async uploadFile(bucketId, fileObject, existingFileId = null) {
-        const folder = this.filestore.folder(bucketId);
-
-        // TODO: Implement "Replace" logic
-        // IF existingFileId -> return await folder.uploadFile(fileObject) and handle overwrite
-        // ELSE -> return await folder.uploadFile(fileObject)
-        console.log(`Uploading file to bucket ${bucketId}`);
-        return { fileId: "placeholder_id", url: "placeholder_url" };
+    /**
+     * POST - Upload a file stream to a specific bucket.
+     * @param {Object} file - The file object from Multer
+     */
+    async uploadFile(file) {
+        try {           
+            // putObject can take a buffer or a stream. 
+            // For testing with Multer memoryStorage, we use file.buffer.
+            const result = await this.bucketPublic.putObject(file.originalname, file.buffer);
+            
+            return {
+                success: true,
+                fileName: file.originalname,
+                details: result
+            };
+        } catch (error) {
+            console.error(`Stratus Upload Error:`, error);
+            throw error;
+        }
     }
 
     // DELETE - Delete Media
